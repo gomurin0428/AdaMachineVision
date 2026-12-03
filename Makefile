@@ -49,10 +49,10 @@ all: build
 # object file (a contract that is not compiled in, contracts.adc, a
 # constant in a spec it withs that its code does not use, such as
 # AMV.Version for the GigE Vision adapter) left the old copies there, and
-# the binder stopped with "must be recompiled". Removing
-# the record of each archive step's last run (its signature) makes gprbuild
-# run the step again, once per make run, before the targets below that
-# build a project that withs a library project.
+# the binder stopped with "must be recompiled". Removing the record of
+# each archive step's last run (its signature) makes gprbuild run the step
+# again, once per make run, before the targets below that build a project
+# that withs a library project.
 rerun-archives:
 	rm -f build/*/.archive_*.json
 
