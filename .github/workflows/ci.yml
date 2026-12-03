@@ -274,14 +274,25 @@ jobs:
 
       # The source of each library under the LGPL that the package ships
       # (tools/third_party_notices.sh lists them), which its release carries
-      # next to it.
+      # next to it: Aravis's archive as build_aravis_windows.sh checked it,
+      # the others from MSYS2.
       - name: Fetch the sources of the LGPL libraries
+        timeout-minutes: 10
         run: |
           set -euo pipefail
+          list=build/flow-c-camera-lib/lgpl-sources.txt
+          test -s "$list"
           mkdir -p build/lgpl-sources
           while read -r url; do
-            curl -fsSL --retry 3 -o "build/lgpl-sources/${url##*/}" "$url"
-          done < build/flow-c-camera-lib/lgpl-sources.txt
+            file=${url##*/}
+            if [ -f "build/deps/$file" ]; then
+              cp "build/deps/$file" build/lgpl-sources/
+            else
+              curl -fsSL --retry 3 --connect-timeout 30 \
+                --speed-limit 1000 --speed-time 30 \
+                -o "build/lgpl-sources/$file" "$url"
+            fi
+          done < "$list"
           ls -l build/lgpl-sources
 
       - uses: actions/setup-java@v4

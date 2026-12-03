@@ -60,10 +60,9 @@ tasks.named<JavaExec>("run") {
 //                                                          on Windows, dpkg or rpm on
 //                                                          Linux; dmg, pkg on macOS)
 //
-// A relative -PamvFlowLibrary is taken from the repository's root, where
-// run loads it too; so the library always has a folder, with its DLLs and
-// licences.
-val libraryFile = repoRoot.resolve(amvFlowLibrary)
+// The library's path is absolute (the root project resolves it), so it
+// always has a folder, with its DLLs and licences.
+val libraryFile = File(amvFlowLibrary)
 val packageInput = layout.buildDirectory.dir("package-input")
 val packageDir = layout.buildDirectory.dir("package")
 

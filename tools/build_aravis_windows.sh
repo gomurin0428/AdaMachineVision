@@ -25,9 +25,15 @@ printf 'Aravis %s, release commit %s\n' "$version" "$tag_commit"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 archive="$tmp/aravis-$version.tar.xz"
-curl -fsSL --retry 3 -o "$archive" \
+curl -fsSL --retry 3 --connect-timeout 30 --speed-limit 1000 --speed-time 30 \
+  -o "$archive" \
   "https://github.com/AravisProject/aravis/releases/download/$version/aravis-$version.tar.xz"
 printf '%s  %s\n' "$tarball_sha256" "$archive" | sha256sum -c -
+# The checked archive is kept in build/deps: it is the source that the
+# editor's package ships Aravis with (the CI job attaches it to the release).
+deps="$(dirname "$0")/../build/deps"
+mkdir -p "$deps"
+cp "$archive" "$deps/"
 tar -xf "$archive" -C "$tmp"
 source_dir="$tmp/aravis-$version"
 mingw_prefix=$(cygpath -m "$MINGW_PREFIX")

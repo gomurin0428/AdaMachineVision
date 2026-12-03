@@ -58,7 +58,7 @@ for dll in "$libdir"/*.dll; do
     fi
     # The licences of what the DLL is, not of the package's documentation.
     licence=$(awk '/^%LICENSE%$/ {f = 1; next} /^$/ {f = 0} f' "$desc" \
-      | grep -v '^documentation:' | sed 's/spdx://g' \
+      | { grep -v '^documentation:' || true; } | sed 's/spdx://g' \
       | paste -s -d ';' - | sed 's/;/; /g')
     if [ "$name" = libintl-8.dll ]; then
       # gettext-runtime's programs are GPL; its libintl is LGPL.
@@ -68,7 +68,12 @@ for dll in "$libdir"/*.dll; do
       echo "$name: no licence in $desc" >&2
       exit 1
     fi
-    if printf '%s\n' "$licence" | grep -q -E '(^|[ ;(])GPL'; then
+    # A GPL or AGPL term, other than the GPL with the GCC Runtime Library
+    # Exception (GCC's own runtime DLLs, which may be shipped).
+    gpl=$(printf '%s\n' "$licence" | tr ';' '\n' \
+      | { grep -v 'WITH GCC-exception' || true; } \
+      | { grep -E '(^|[ (])A?GPL' || true; })
+    if [ -n "$gpl" ]; then
       echo "$name: under the GPL ($licence), which AMV cannot ship" >&2
       exit 1
     fi

@@ -1,6 +1,7 @@
 // Shared settings. The engine is the shared library amvflow, built by
 // `make build-flow-c` into build/flow-c-lib of the repository; pass
-// -PamvFlowLibrary=<path> to use another one.
+// -PamvFlowLibrary=<path> to use another one (a relative path is taken
+// from the repository's root, by every task that uses it).
 
 val repoRoot: File = rootDir.resolve("../..").canonicalFile
 
@@ -15,9 +16,9 @@ val libraryFile: String = when {
 // one, else the plain one (make build-flow-c).
 val cameraLibrary = repoRoot.resolve("build/flow-c-camera-lib/$libraryFile")
 extra["repoRoot"] = repoRoot
-extra["amvFlowLibrary"] = (findProperty("amvFlowLibrary") as String?)
-    ?: (if (cameraLibrary.exists()) cameraLibrary
-        else repoRoot.resolve("build/flow-c-lib/$libraryFile")).path
+extra["amvFlowLibrary"] = ((findProperty("amvFlowLibrary") as String?)?.let { repoRoot.resolve(it) }
+    ?: if (cameraLibrary.exists()) cameraLibrary
+       else repoRoot.resolve("build/flow-c-lib/$libraryFile")).path
 
 subprojects {
     tasks.withType<JavaCompile>().configureEach {
