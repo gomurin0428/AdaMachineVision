@@ -37,11 +37,26 @@ MUTATION_RUN = mkdir -p $(MUTATION_CACHE) && \
 
 .PHONY: all build test test-ada test-c examples run-examples fetch-real-images \
 	test-real-images run-real-image-examples pictures check shell-check \
-	build-aravis test-aravis example-aravis build-live-circularity build-flow test-flow build-flow-c test-flow-c build-flow-c-camera prove prove-aravis mutation mutation-diff clean
+	build-aravis test-aravis example-aravis build-live-circularity build-flow test-flow build-flow-c test-flow-c build-flow-c-camera prove prove-aravis mutation mutation-diff clean \
+	rerun-archives
 
 all: build
 
-build:
+# gprbuild 26 runs the archive step of a static library project only when
+# one of its object files has changed, and that step is also what copies
+# the project's ALI files into its Library_Dir, where the binder of a
+# project that withs it reads them. A change that alters ALI files but no
+# object file (a contract that is not compiled in, contracts.adc, a
+# constant in a spec it withs that its code does not use, such as
+# AMV.Version for the GigE Vision adapter) left the old copies there, and
+# the binder stopped with "must be recompiled". Removing
+# the record of each archive step's last run (its signature) makes gprbuild
+# run the step again, once per make run, before the targets below that
+# build a project that withs a library project.
+rerun-archives:
+	rm -f build/*/.archive_*.json
+
+build: rerun-archives
 	$(GPRBUILD) -p -P amv.gpr
 
 # Ada tests, then the C API tests.
@@ -64,7 +79,7 @@ ARAVIS_PKG ?= aravis-0.8
 ARAVIS_CFLAGS = $(shell pkg-config --cflags $(ARAVIS_PKG) 2>/dev/null)
 ARAVIS_LIBS = $(shell pkg-config --libs $(ARAVIS_PKG) 2>/dev/null)
 
-build-aravis:
+build-aravis: rerun-archives
 	@pkg-config --exists $(ARAVIS_PKG) || { \
 	  echo "Aravis development files not found (pkg-config $(ARAVIS_PKG))" >&2; \
 	  exit 1; }
@@ -101,17 +116,17 @@ build-live-circularity: build-aravis
 
 # AMV Flow (optional/flow, docs/FLOW_EDITOR_DESIGN.md): the engine, the
 # amv_flow command-line runner and its tests. Needs AMV only.
-build-flow:
+build-flow: rerun-archives
 	$(GPRBUILD) -p -P optional/flow/cli/amv_flow_cli.gpr
 
-test-flow:
+test-flow: rerun-archives
 	$(GPRBUILD) -p -P optional/flow/tests/amv_flow_tests.gpr
 	./build/bin/test_flow
 
 # The engine as the shared library amvflow with its C API
 # (optional/flow/include/amv_flow.h), and the C tests of that API (they
 # read the flow file that test-flow writes).
-build-flow-c:
+build-flow-c: rerun-archives
 	$(GPRBUILD) -p -P optional/flow/capi/amv_flow_c.gpr
 
 # amvflow with the Camera node (needs Aravis, like build-aravis), into
@@ -154,7 +169,7 @@ test-real-images: fetch-real-images
 	$(GPRBUILD) -p -P amv_tests_library.gpr test_real_images.adb
 	./build/bin/test_real_images
 
-examples:
+examples: rerun-archives
 	$(GPRBUILD) -p -P amv_examples.gpr
 	$(GPRBUILD) -p -P amv_c_examples.gpr
 
@@ -201,7 +216,7 @@ pictures: run-examples run-real-image-examples
 
 # Everything with warnings as errors, plus the check that the Ada API stays
 # a thin layer over the SPARK kernels. Run before every pull request.
-check: shell-check
+check: shell-check rerun-archives
 	$(GPRBUILD) -p -P amv.gpr -cargs:Ada -gnatwe
 	$(GPRBUILD) -p -P amv_tests.gpr -cargs:Ada -gnatwe
 	$(GPRBUILD) -p -P amv_tests_library.gpr -cargs:Ada -gnatwe
