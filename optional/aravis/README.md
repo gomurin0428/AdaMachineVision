@@ -33,6 +33,8 @@ GigE/core dependencies enabled. The release tag resolves to commit
 `99081fbda9e820a171d2aaccea0bc95ba5f8c37b`; the source archive is verified
 against SHA-256
 `3c4409a12ea70bba4de25e5b08c777112de854bc801896594f2cb6f8c2bd6fbc`.
+CI does the build below with `tools/build_aravis_windows.sh`, which also
+puts Aravis's licence in `$MINGW_PREFIX/share/licenses/aravis`.
 
 Install Alire 2.1.1 for Windows and, in an MSYS2 MINGW64 shell, install:
 

@@ -50,8 +50,8 @@ tasks.named<JavaExec>("run") {
 }
 
 // A self-contained package of the editor: a Java runtime, the editor's
-// jars and the engine library (with the DLLs next to it: Aravis's for the
-// camera build), made by jpackage (part of the JDK).
+// jars, the engine library (with the DLLs next to it: Aravis's for the
+// camera build) and the licences, made by jpackage (part of the JDK).
 //
 //     gradle :amv-flow-editor:jpackage                     build/package/AMV Flow Editor
 //     gradle :amv-flow-editor:jpackage -PpackageType=msi   an installer, where jpackage
@@ -75,22 +75,45 @@ val cleanPackage = tasks.register<Delete>("cleanPackage") {
     delete(packageDir)
 }
 
+// The licences, in licenses of the package (licenses-readme.txt says what
+// is where): AMV's, and for the camera build those of the DLLs next to the
+// engine library, which tools/third_party_notices.sh writes there.
+val libraryLicences = libraryFile.parentFile.resolve("licenses")
+val licencesDir = layout.buildDirectory.dir("package-content/licenses")
+
+val stageLicences = tasks.register<Sync>("stageLicences") {
+    from(file("licenses-readme.txt")) { rename { "README.txt" } }
+    from(repoRoot.resolve("LICENSE.md"), repoRoot.resolve("LICENSING.md"))
+    from(libraryLicences)
+    into(licencesDir)
+}
+
 tasks.register<Exec>("jpackage") {
     group = "distribution"
     description = "Packages the editor with a Java runtime and the engine library"
-    dependsOn(stagePackage, cleanPackage)
+    dependsOn(stagePackage, stageLicences, cleanPackage)
     val type = (findProperty("packageType") as String?) ?: "app-image"
     val jpackage = File(System.getProperty("java.home"), "bin/jpackage").path
     doFirst {
         if (!libraryFile.exists()) {
             throw GradleException("no engine library at $libraryFile: run make build-flow-c first")
         }
+        // No DLL is shipped without its licence.
+        val notices = libraryLicences.resolve("THIRD-PARTY-DLLS.txt")
+        val listed = if (notices.exists()) notices.readLines().toSet() else emptySet()
+        val unlisted = libraryFile.parentFile.listFiles().orEmpty()
+            .filter { it.name.endsWith(".dll") && it.name != libraryFile.name && it.name !in listed }
+        if (unlisted.isNotEmpty()) {
+            throw GradleException("no licence notice for ${unlisted.joinToString { it.name }}: "
+                + "run tools/third_party_notices.sh ${libraryFile.parentFile}")
+        }
     }
     commandLine(
         jpackage, "--type", type,
         "--name", "AMV Flow Editor",
-        "--app-version", "0.2.0",
+        "--app-version", "0.2.1",
         "--input", packageInput.get().asFile.path,
+        "--app-content", licencesDir.get().asFile.path,
         "--main-jar", "amv-flow-editor.jar",
         "--main-class", "amv.flow.editor.Main",
         "--java-options", "--enable-native-access=ALL-UNNAMED",

@@ -53,7 +53,7 @@ the licence of each picture.
 
 ## Status
 
-Version 0.2.0 (C ABI version 3). `CHANGELOG.md` lists what each release
+Version 0.2.1 (C ABI version 3). `CHANGELOG.md` lists what each release
 contains and every change since.
 
 * **Core:** transforms, coordinate space trees, 8/16-bit grey and planar

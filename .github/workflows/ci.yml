@@ -137,9 +137,6 @@ jobs:
     runs-on: windows-2022
     env:
       OS: Windows_NT
-      ARAVIS_VERSION: "0.8.33"
-      ARAVIS_TAG_COMMIT: "99081fbda9e820a171d2aaccea0bc95ba5f8c37b"
-      ARAVIS_TARBALL_SHA256: "3c4409a12ea70bba4de25e5b08c777112de854bc801896594f2cb6f8c2bd6fbc"
     defaults:
       run:
         shell: msys2 {0}
@@ -182,38 +179,10 @@ jobs:
           fi
           "$alr" -n toolchain --select gnat_native=16.1.0 gprbuild=26.0.1
 
-      - name: Check MINGW64 compiler target
-        run: |
-          set -euo pipefail
-          mingw_target=$(gcc -dumpmachine)
-          gnat_target=$("$HOME/.local/bin/alr.exe" -n exec -- gcc -dumpmachine \
-            | tail -n 1 | tr -d '\r')
-          printf 'MSYS2 GCC target: %s\nGNAT GCC target: %s\n' \
-            "$mingw_target" "$gnat_target"
-          test "$mingw_target" = "$gnat_target"
-
-      - name: Build pinned Aravis 0.8.33 for MINGW64
-        run: |
-          set -euo pipefail
-          printf 'Aravis %s, release commit %s\n' \
-            "$ARAVIS_VERSION" "$ARAVIS_TAG_COMMIT"
-          tmp=$(mktemp -d)
-          trap 'rm -rf "$tmp"' EXIT
-          archive="$tmp/aravis-${ARAVIS_VERSION}.tar.xz"
-          curl -fsSL --retry 3 -o "$archive" \
-            "https://github.com/AravisProject/aravis/releases/download/${ARAVIS_VERSION}/aravis-${ARAVIS_VERSION}.tar.xz"
-          printf '%s  %s\n' "$ARAVIS_TARBALL_SHA256" "$archive" | sha256sum -c -
-          tar -xf "$archive" -C "$tmp"
-          build_dir="$tmp/build"
-          mingw_prefix=$(cygpath -m "$MINGW_PREFIX")
-          CC=gcc CXX=g++ meson setup \
-            "$build_dir" "$tmp/aravis-${ARAVIS_VERSION}" \
-            --prefix="$mingw_prefix" --libdir=lib --buildtype=plain \
-            -Ddocumentation=disabled -Dgst-plugin=disabled \
-            -Dintrospection=disabled -Dusb=disabled \
-            -Dpacket-socket=disabled -Dviewer=disabled -Dtests=false
-          ninja -C "$build_dir" install
-          test "$(pkg-config --modversion aravis-0.8)" = "$ARAVIS_VERSION"
+      # The pinned release (0.8.33), checked by SHA-256, after checking
+      # that GNAT and MSYS2's GCC target the same ABI.
+      - name: Build pinned Aravis for MINGW64
+        run: bash tools/build_aravis_windows.sh
 
       - name: Test the optional adapter with the loopback fake camera
         run: |
@@ -235,7 +204,9 @@ jobs:
 
   # The flow engine as the shared library amvflow with its C API, and the
   # JavaFX editor that loads it (optional/flow, optional/flow_editor). On
-  # Windows, where they are used; the library needs only system DLLs.
+  # Windows, where they are used. The plain library needs only system
+  # DLLs; the editor is tested and packaged with the one with the Camera
+  # node, which needs Aravis.
   flow-c-java-windows:
     name: AMV Flow C API and editor (Windows)
     runs-on: windows-2022
@@ -258,6 +229,14 @@ jobs:
           install: >-
             make
             unzip
+            mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-meson
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-glib2
+            mingw-w64-x86_64-libxml2
+            mingw-w64-x86_64-zlib
 
       - name: Install Alire and the pinned GNAT toolchain
         run: |
@@ -281,6 +260,18 @@ jobs:
           set -euo pipefail
           "$HOME/.local/bin/alr.exe" -n exec -- make test-flow-c
 
+      - name: Build pinned Aravis for MINGW64
+        run: bash tools/build_aravis_windows.sh
+
+      # build/flow-c-camera-lib: the library with the Camera node, the
+      # Aravis and GLib DLLs next to it and their licences
+      # (tools/third_party_notices.sh). Gradle takes it when it is there.
+      - name: make build-flow-c-camera (the engine with the Camera node)
+        run: |
+          set -euo pipefail
+          export PATH="$MINGW_PREFIX/bin:$PATH"
+          "$HOME/.local/bin/alr.exe" -n exec -- make build-flow-c-camera
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -290,24 +281,25 @@ jobs:
         with:
           gradle-version: "9.9.2"
 
-      # The Java binding's tests run against build/flow-c-lib and the flow
-      # files test-flow wrote; the editor is compiled with warnings as
-      # errors.
+      # The Java binding's tests run against build/flow-c-camera-lib and
+      # the flow files test-flow wrote; the editor is compiled with
+      # warnings as errors.
       - name: Test the Java binding and build the editor
         shell: pwsh
         working-directory: optional/flow_editor
         run: gradle --no-daemon :amv-flow-native:test :amv-flow-editor:test :amv-flow-editor:installDist
 
       # The editor as a self-contained package (a Java runtime, the jars,
-      # libamvflow): unzip and run "AMV Flow Editor.exe". Without the
-      # Camera node (that build needs Aravis).
+      # libamvflow with the Camera node and its DLLs, and the licences):
+      # unzip and run "AMV Flow Editor.exe".
       - name: Package the editor
         shell: pwsh
         working-directory: optional/flow_editor
         run: gradle --no-daemon :amv-flow-editor:jpackage
 
       # The packaged launcher, with its own runtime, finds and loads the
-      # library it carries (--check: no window, exit status 0).
+      # library it carries, and the DLLs next to it, without MSYS2 on PATH
+      # (--check: no window, exit status 0).
       - name: Check that the package starts
         shell: pwsh
         working-directory: optional/flow_editor/amv-flow-editor/build/package/AMV Flow Editor

@@ -59,8 +59,15 @@ JDK): a Java runtime, the jars and the engine library (the camera build
 when there is one, with the Aravis DLLs next to it), and a launcher that
 finds the library itself. `-PpackageType=msi` (or `exe`, `deb`, `rpm`,
 `dmg`, `pkg`) makes an installer instead, where jpackage has the tools for
-it (WiX on Windows). The Windows CI job builds the package without the
-Camera node and keeps it as the artifact `amv-flow-editor-windows`.
+it (WiX on Windows). The Windows CI job builds the package with the
+Camera node (Aravis from its pinned release, `tools/build_aravis_windows.sh`)
+and keeps it as the artifact `amv-flow-editor-windows`.
+
+The package has a `licenses` folder: AMV's licence, and for the camera
+build the licence, version and source of each DLL next to the engine
+(`THIRD-PARTY-DLLS.txt`). `make build-flow-c-camera` writes those of the
+DLLs it copies, with `tools/third_party_notices.sh`, and `jpackage`
+refuses to package a DLL that has none.
 Linux and macOS are not packaged yet: the engine library is only built
 and tested on Windows so far.
 

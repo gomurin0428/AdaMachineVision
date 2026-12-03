@@ -9,6 +9,23 @@ section 9.1.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+The Windows package of the AMV Flow editor has the Camera node. The
+library and the C ABI (version 3) are as in 0.2.0.
+
+### Changed
+
+* The editor's Windows package (the CI artifact `amv-flow-editor-windows`,
+  the release's zip) is built with the Camera node: the engine with the
+  GigE Vision adapter, with the Aravis 0.8.33 and GLib DLLs next to it.
+  The package has a `licenses` folder: AMV's licence, and each DLL's
+  licence, version and source (`THIRD-PARTY-DLLS.txt`, written by
+  `tools/third_party_notices.sh`); it is not made with a DLL that has
+  none.
+* CI builds Aravis for Windows with `tools/build_aravis_windows.sh`, in
+  both Windows jobs that need it.
+
 ## [0.2.0] - 2026-11-27
 
 The C ABI is version 3 (`ks_abi_version` returns 3). New since 0.1.0: the
@@ -402,5 +419,6 @@ Barcodes (ID) and OCR are not part of this release.
 * Example programs (`examples/`) in Ada and C, run and checked by
   `make run-examples`.
 
-[Unreleased]: https://github.com/gomurin0428/AdaMachineVision/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/gomurin0428/AdaMachineVision/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/gomurin0428/AdaMachineVision/releases/tag/v0.2.1
 [0.2.0]: https://github.com/gomurin0428/AdaMachineVision/releases/tag/v0.2.0
