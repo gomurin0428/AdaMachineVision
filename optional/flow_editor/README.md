@@ -37,7 +37,9 @@ gradle :amv-flow-editor:installDist   # amv-flow-editor/build/install/amv-flow-e
 ```
 
 `run` works in the repository's root and finds the library in
-`build/flow-c-lib`; give another with `-PamvFlowLibrary=<path>`. The
+`build/flow-c-camera-lib` when there is one, else in `build/flow-c-lib`;
+give another with `-PamvFlowLibrary=<path>` (a relative path is taken from
+the repository's root). The
 installed launcher takes the library from `-Damv.flow.library=<path>` in
 `JAVA_OPTS` (or `libamvflow` in the working directory) and the arguments
 `[--operator] [--live] [--display NODE] [flow file [image file or folder
@@ -63,11 +65,15 @@ it (WiX on Windows). The Windows CI job builds the package with the
 Camera node (Aravis from its pinned release, `tools/build_aravis_windows.sh`)
 and keeps it as the artifact `amv-flow-editor-windows`.
 
-The package has a `licenses` folder: AMV's licence, and for the camera
-build the licence, version and source of each DLL next to the engine
+The package has a `licenses` folder (`amv-flow-editor/package-licenses`
+and more): AMV's licence, JavaFX's notices, and for the camera build the
+licence, version and source of each DLL next to the engine
 (`THIRD-PARTY-DLLS.txt`). `make build-flow-c-camera` writes those of the
 DLLs it copies, with `tools/third_party_notices.sh`, and `jpackage`
-refuses to package a DLL that has none.
+refuses to package a DLL that has none. The CI job also keeps the sources
+of the LGPL libraries among them (`build/flow-c-camera-lib/lgpl-sources.txt`)
+as the artifact `amv-flow-editor-windows-lgpl-sources`, for the release to
+carry next to the package.
 Linux and macOS are not packaged yet: the engine library is only built
 and tested on Windows so far.
 

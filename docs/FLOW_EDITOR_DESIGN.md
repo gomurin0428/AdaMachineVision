@@ -482,8 +482,10 @@ void amvf_node_image_bgra(amvf_flow *flow, int64_t node, const char *port,
   Windows では依存する DLL をライブラリと同じフォルダに置き、読み込み順を
   確かめる。macOS は未確認。
 * **ライセンス**: OpenJFX は GPLv2 + Classpath Exception、Aravis は
-  LGPL-2.1 以降（動的リンク）、AMV は MIT / Apache-2.0。配布物には
-  それぞれの表示を入れる。macOS 向けの署名と公証は配布の段階で考える。
+  LGPL-2.1 以降（動的リンク）、AMV は PolyForm Noncommercial 1.0.0 か
+  有償の商用ライセンス（`LICENSING.md`）。配布物にはそれぞれの表示を
+  入れる（パッケージの `licenses` フォルダ。LGPL のライブラリのソースは
+  リリースに添付する）。macOS 向けの署名と公証は配布の段階で考える。
 
 ## 9. 段階的な作り方
 

@@ -14,6 +14,7 @@ plugins {
 val repoRoot = rootProject.extra["repoRoot"] as File
 val amvFlowLibrary = rootProject.extra["amvFlowLibrary"] as String
 
+// package-licenses/README.txt names this version and the tag of its source.
 val fxVersion = "25.0.5"
 val osName: String = System.getProperty("os.name").lowercase()
 val osArch: String = System.getProperty("os.arch").lowercase()
@@ -79,14 +80,15 @@ val cleanPackage = tasks.register<Delete>("cleanPackage") {
     delete(packageDir)
 }
 
-// The licences, in licenses of the package (licenses-readme.txt says what
-// is where): AMV's, and for the camera build those of the DLLs next to the
-// engine library, which tools/third_party_notices.sh writes there.
+// The licences, in licenses of the package (package-licenses/README.txt
+// says what is where): AMV's, JavaFX's notices, and for the camera build
+// those of the DLLs next to the engine library, which
+// tools/third_party_notices.sh writes there.
 val libraryLicences = libraryFile.parentFile.resolve("licenses")
 val licencesDir = layout.buildDirectory.dir("package-content/licenses")
 
 val stageLicences = tasks.register<Sync>("stageLicences") {
-    from(file("licenses-readme.txt")) { rename { "README.txt" } }
+    from(file("package-licenses"))
     from(repoRoot.resolve("LICENSE.md"), repoRoot.resolve("LICENSING.md"))
     from(libraryLicences)
     into(licencesDir)

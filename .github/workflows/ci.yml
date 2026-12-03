@@ -272,6 +272,18 @@ jobs:
           export PATH="$MINGW_PREFIX/bin:$PATH"
           "$HOME/.local/bin/alr.exe" -n exec -- make build-flow-c-camera
 
+      # The source of each library under the LGPL that the package ships
+      # (tools/third_party_notices.sh lists them), which its release carries
+      # next to it.
+      - name: Fetch the sources of the LGPL libraries
+        run: |
+          set -euo pipefail
+          mkdir -p build/lgpl-sources
+          while read -r url; do
+            curl -fsSL --retry 3 -o "build/lgpl-sources/${url##*/}" "$url"
+          done < build/flow-c-camera-lib/lgpl-sources.txt
+          ls -l build/lgpl-sources
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -298,12 +310,13 @@ jobs:
         run: gradle --no-daemon :amv-flow-editor:jpackage
 
       # The packaged launcher, with its own runtime, finds and loads the
-      # library it carries, and the DLLs next to it, without MSYS2 on PATH
-      # (--check: no window, exit status 0).
+      # library it carries, and the DLLs next to it, with nothing but
+      # Windows on PATH (--check: no window, exit status 0).
       - name: Check that the package starts
         shell: pwsh
         working-directory: optional/flow_editor/amv-flow-editor/build/package/AMV Flow Editor
         run: |
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           $p = Start-Process -FilePath ".\AMV Flow Editor.exe" -ArgumentList "--check" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "the packaged editor failed its check (exit $($p.ExitCode))" }
 
@@ -311,6 +324,12 @@ jobs:
         with:
           name: amv-flow-editor-windows
           path: optional/flow_editor/amv-flow-editor/build/package/
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amv-flow-editor-windows-lgpl-sources
+          path: build/lgpl-sources/
           retention-days: 14
 
   prove:

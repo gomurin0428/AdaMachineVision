@@ -19,10 +19,12 @@ library and the C ABI (version 3) are as in 0.2.0.
 * The editor's Windows package (the CI artifact `amv-flow-editor-windows`,
   the release's zip) is built with the Camera node: the engine with the
   GigE Vision adapter, with the Aravis 0.8.33 and GLib DLLs next to it.
-  The package has a `licenses` folder: AMV's licence, and each DLL's
-  licence, version and source (`THIRD-PARTY-DLLS.txt`, written by
-  `tools/third_party_notices.sh`); it is not made with a DLL that has
-  none.
+  The package has a `licenses` folder: AMV's licence, JavaFX's notices,
+  and each DLL's licence, version and source (`THIRD-PARTY-DLLS.txt`,
+  written by `tools/third_party_notices.sh`); it is not made with a DLL
+  that has none, or one under the GPL. The sources of the LGPL libraries
+  among them (Aravis, GLib, libiconv, gettext's libintl) are attached to
+  the release next to the package.
 * CI builds Aravis for Windows with `tools/build_aravis_windows.sh`, in
   both Windows jobs that need it.
 

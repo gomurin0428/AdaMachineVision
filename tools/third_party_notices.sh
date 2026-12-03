@@ -8,6 +8,10 @@
 # tools/build_aravis_windows.sh) nor from an MSYS2 package is an error, so
 # that none is shipped without its licence.
 #
+# Also writes LIBDIR/lgpl-sources.txt (not shipped): the source archive of
+# each of those libraries under the LGPL, one URL a line, which CI fetches
+# for the release to carry next to the package.
+#
 #     tools/third_party_notices.sh build/flow-c-camera-lib
 #
 # Run in the MSYS2 MINGW64 shell the DLLs were copied from.
@@ -18,15 +22,19 @@ prefix=${MINGW_PREFIX:-/mingw64}
 package_prefix=${MINGW_PACKAGE_PREFIX:-mingw-w64-x86_64}-
 out="$libdir/licenses"
 list="$out/THIRD-PARTY-DLLS.txt"
+sources="$libdir/lgpl-sources.txt"
 
 rm -rf "$out"
 mkdir -p "$out"
+: > "$sources"
 cat > "$list" <<'EOF'
 The DLLs next to libamvflow.dll, the AMV Flow engine with the Camera node.
 Each is a library of its own, linked dynamically, so it can be replaced by
 a compatible build of the same library. For each: where it comes from, its
 version, its licence (the licence files are in the folder named) and where
-its source is.
+its source is. The source of each one under the LGPL is also attached to
+the release of AMV this package comes from:
+https://github.com/gomurin0428/AdaMachineVision/releases
 
 EOF
 
@@ -44,12 +52,30 @@ for dll in "$libdir"/*.dll; do
     version=$(pacman -Q "$package" | cut -d ' ' -f 2)
     desc="/var/lib/pacman/local/$package-$version/desc"
     base=$(awk '/^%BASE%$/ {getline; print}' "$desc")
-    test -n "$base"
+    if [ -z "$base" ]; then
+      echo "$name: no base package in $desc" >&2
+      exit 1
+    fi
+    # The licences of what the DLL is, not of the package's documentation.
     licence=$(awk '/^%LICENSE%$/ {f = 1; next} /^$/ {f = 0} f' "$desc" \
-      | sed 's/spdx://g' | paste -s -d ';' - | sed 's/;/; /g')
+      | grep -v '^documentation:' | sed 's/spdx://g' \
+      | paste -s -d ';' - | sed 's/;/; /g')
+    if [ "$name" = libintl-8.dll ]; then
+      # gettext-runtime's programs are GPL; its libintl is LGPL.
+      licence=LGPL-2.1-or-later
+    fi
+    if [ -z "$licence" ]; then
+      echo "$name: no licence in $desc" >&2
+      exit 1
+    fi
+    if printf '%s\n' "$licence" | grep -q -E '(^|[ ;(])GPL'; then
+      echo "$name: under the GPL ($licence), which AMV cannot ship" >&2
+      exit 1
+    fi
     from="MSYS2 package $package $version"
     folder=${package#"$package_prefix"}
-    source="https://repo.msys2.org/mingw/sources/$base-$version.src.tar.zst"
+    # MSYS2 names source archives with ~ for the epoch's colon.
+    source="https://repo.msys2.org/mingw/sources/$base-${version/:/\~}.src.tar.zst"
   else
     echo "$name: neither Aravis nor from an MSYS2 package" >&2
     exit 1
@@ -66,4 +92,8 @@ for dll in "$libdir"/*.dll; do
   fi
   printf '%s\n  %s\n  Licence: %s (folder %s)\n  Source: %s\n' \
     "$name" "$from" "$licence" "$folder" "$source" >> "$list"
+  case $licence in
+    *LGPL*)
+      grep -q -x -F "$source" "$sources" || echo "$source" >> "$sources" ;;
+  esac
 done
