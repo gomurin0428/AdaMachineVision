@@ -116,13 +116,18 @@ build-flow-c:
 
 # amvflow with the Camera node (needs Aravis, like build-aravis), into
 # build/flow-c-camera-lib; on Windows the Aravis and GLib DLLs it needs
-# are copied next to it, where the editor finds them.
+# are copied next to it (in place of those of an earlier build), where the
+# editor finds them, with their licences (build/flow-c-camera-lib/licenses,
+# which the editor's package ships).
 build-flow-c-camera: build-aravis
 	$(GPRBUILD) -p -P optional/flow/capi/amv_flow_c_camera.gpr \
 	  -XARAVIS_LIBS="$(ARAVIS_LIBS)" -cargs:C $(ARAVIS_CFLAGS)
 ifeq ($(OS),Windows_NT)
+	find build/flow-c-camera-lib -maxdepth 1 -name '*.dll' \
+	  ! -name libamvflow.dll -delete
 	ldd build/flow-c-camera-lib/libamvflow.dll | awk '/mingw64/ {print $$3}' \
 	  | xargs -I{} cp {} build/flow-c-camera-lib/
+	bash tools/third_party_notices.sh build/flow-c-camera-lib
 endif
 
 test-flow-c: test-flow build-flow-c
