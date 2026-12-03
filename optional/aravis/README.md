@@ -69,10 +69,17 @@ CC=gcc CXX=g++ meson setup build \
   -Dintrospection=disabled -Dusb=disabled -Dpacket-socket=disabled \
   -Dviewer=disabled -Dtests=false
 ninja -C build install
+install -D -m 644 COPYING "$MINGW_PREFIX/share/licenses/aravis/COPYING"
 cd ../../..
 export PATH="$MINGW_PREFIX/bin:$PATH"
 alr -n exec -- make test-aravis
 ```
+
+The `install` of `COPYING` puts Aravis's licence where MSYS2's packages
+keep theirs; `make build-flow-c-camera` copies it, with the other DLLs'
+licences, for the editor's package (`tools/third_party_notices.sh`), and
+stops without it. For an Aravis already installed without it, run that
+line alone in the extracted `aravis-0.8.33` folder.
 
 The test target links with `pkg-config --cflags/--libs aravis-0.8`; the
 MINGW64 `bin` directory must remain on `PATH` so the Aravis and GLib DLLs load.

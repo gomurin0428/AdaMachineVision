@@ -57,6 +57,9 @@ for dll in "$libdir"/*.dll; do
   if [ ! -d "$out/$folder" ]; then
     if [ ! -d "$prefix/share/licenses/$folder" ]; then
       echo "$name: no licence in $prefix/share/licenses/$folder" >&2
+      if [ "$folder" = aravis ]; then
+        echo "install Aravis's COPYING there (optional/aravis/README.md)" >&2
+      fi
       exit 1
     fi
     cp -r "$prefix/share/licenses/$folder" "$out/$folder"

@@ -58,7 +58,11 @@ tasks.named<JavaExec>("run") {
 //                                                          has the tools for one (WiX
 //                                                          on Windows, dpkg or rpm on
 //                                                          Linux; dmg, pkg on macOS)
-val libraryFile = File(amvFlowLibrary)
+//
+// A relative -PamvFlowLibrary is taken from the repository's root, where
+// run loads it too; so the library always has a folder, with its DLLs and
+// licences.
+val libraryFile = repoRoot.resolve(amvFlowLibrary)
 val packageInput = layout.buildDirectory.dir("package-input")
 val packageDir = layout.buildDirectory.dir("package")
 
