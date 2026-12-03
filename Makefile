@@ -46,13 +46,15 @@ all: build
 # one of its object files has changed, and that step is also what copies
 # the project's ALI files into its Library_Dir, where the binder of a
 # project that withs it reads them. A change that alters ALI files but no
-# object file (a contract that is not compiled in, contracts.adc, a
-# constant in a spec it withs that its code does not use, such as
-# AMV.Version for the GigE Vision adapter) left the old copies there, and
-# the binder stopped with "must be recompiled". Removing the record of
-# each archive step's last run (its signature) makes gprbuild run the step
-# again, once per make run, before the targets below that build a project
-# that withs a library project.
+# object file (a contract that is not compiled in, or a constant in a spec
+# the library withs that its code does not use, such as AMV.Version for
+# the GigE Vision adapter) leaves the old copies there, and the binder
+# then stops with "must be recompiled". So the targets that build a
+# library project, or a project that withs one, first remove the record of
+# each archive step's last run (its signature, which the archive steps of
+# the test projects also have): once per make run, gprbuild then runs the
+# step again. ar writes a new archive each time, so what is linked with
+# one (the programs, libamvflow) is linked again too: a second or so here.
 rerun-archives:
 	rm -f build/*/.archive_*.json
 

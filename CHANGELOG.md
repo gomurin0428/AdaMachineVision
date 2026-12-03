@@ -12,12 +12,14 @@ section 9.1.
 ### Fixed
 
 * `make` no longer stops with "must be recompiled" when a program that
-  uses a library project (the GigE Vision adapter, AMV Flow, the
-  examples) is bound after a change that altered the library's ALI files
-  but none of its object files, such as the version in `amv.ads` or a
-  change of `contracts.adc`. gprbuild 26 left the old ALI files in the
-  library's folder; each make run now has it run the libraries' archive
-  steps again, which copy the current ones (`rerun-archives`).
+  uses one of the library projects (AMV, the GigE Vision adapter, AMV
+  Flow), such as an example, `capture_one_image` or `test_flow`, is bound
+  after a change that altered the library's ALI files but none of its
+  object files, such as the version in `amv.ads` or a contract that is
+  not compiled in. gprbuild 26 left the old ALI files in the library's
+  folder; each make run now has it run the libraries' archive steps
+  again, which copy the current ones (`rerun-archives`). Those programs
+  are then linked again on every make run.
 
 ## [0.2.1] - 2026-12-03
 
