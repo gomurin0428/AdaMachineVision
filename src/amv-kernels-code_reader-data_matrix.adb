@@ -1,6 +1,6 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 package body AMV.Kernels.Code_Reader.Data_Matrix with SPARK_Mode is
-
    use type RS.Element;
 
    ---------------------------------------------------------------------

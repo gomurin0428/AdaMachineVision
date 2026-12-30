@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 package body AMV.Kernels.Coordinate_Spaces with SPARK_Mode is
 
    Identity : constant KT.Ks_Transform_2D_Linear := (others => <>);

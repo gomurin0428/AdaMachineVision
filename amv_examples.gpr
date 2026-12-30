@@ -10,9 +10,10 @@ project AMV_Examples is
       "nuclei_count.adb");
    for Languages use ("Ada");
 
+   --  No language switch, as in most projects that use the library: GNAT's
+   --  default is Ada 2012, and an example that uses Ada 2022 says so itself.
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatW8", "-ffp-contract=off",
-         "-gnatwa", "-O2");
+        ("-gnatW8", "-ffp-contract=off", "-gnatwa", "-O2");
    end Compiler;
 end AMV_Examples;

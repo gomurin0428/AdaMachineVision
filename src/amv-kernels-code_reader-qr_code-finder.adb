@@ -1,4 +1,5 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 with Ada.Numerics.Long_Elementary_Functions;
 
 with AMV.Kernels.Numerics;
@@ -6,7 +7,6 @@ with AMV.Kernels.Numerics;
 package body AMV.Kernels.Code_Reader.QR_Code.Finder
   with SPARK_Mode
 is
-
    package EF renames Ada.Numerics.Long_Elementary_Functions;
    package N renames AMV.Kernels.Numerics;
 

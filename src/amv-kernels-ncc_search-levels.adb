@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 package body AMV.Kernels.NCC_Search.Levels with SPARK_Mode is
 
    use type KI.Grey_8;

@@ -34,12 +34,12 @@
 --  (tested): that the text is that of the symbol.
 
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 with AMV.Kernels.Code_Reader.Reed_Solomon;
 
 package AMV.Kernels.Code_Reader.Data_Matrix
   with SPARK_Mode, Preelaborate
 is
-
    package RS renames AMV.Kernels.Code_Reader.Reed_Solomon;
 
    Max_Side : constant := 144;

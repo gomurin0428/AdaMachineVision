@@ -1,8 +1,8 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 package body AMV.Kernels.Code_Reader.Dark_Areas
   with SPARK_Mode
 is
-
    use type KI.Grey_8;
 
    subtype Level is Integer range 0 .. 255;

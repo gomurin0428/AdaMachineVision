@@ -172,7 +172,7 @@
 --  the pixels its mask and Operation select (Sets_Pixel).
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with AMV.Kernels.Images;
 with AMV.Kernels.Pixel_Map;
 with AMV.Kernels.Regions;

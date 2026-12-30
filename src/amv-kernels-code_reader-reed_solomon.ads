@@ -32,10 +32,10 @@
 --  wrong elements is always corrected.
 
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 package AMV.Kernels.Code_Reader.Reed_Solomon
   with SPARK_Mode, Preelaborate
 is
-
    type Element is mod 2 ** 8;
    --  An element of GF(256). "xor" adds two of them.
 

@@ -79,8 +79,9 @@ jobs:
 
       # A body with more than 300 lines to mutate gets seven jobs, one for
       # each part of the mutators; another one job with all of them. A
-      # body whose changes only take lines out has no line to mutate and
-      # gets none.
+      # body whose changes only take lines out, or only add blank lines,
+      # comments or the pragma Ada_2022, has no line to mutate and gets
+      # none.
       - name: The bodies to mutate, and their parts
         id: files
         env:
@@ -93,9 +94,14 @@ jobs:
             list=$(for f in $FILES; do echo "$f $(wc -l < "$f")"; done)
           else
             whole=false
-            list=$(git diff --numstat --diff-filter=AM \
+            list=$(git diff -U0 --no-renames --diff-filter=AM \
                      "$(git merge-base "$BASE" HEAD)" HEAD -- 'src/*.adb' |
-                   awk '{print $3, $1}')
+                   awk '/^\+\+\+ b\// { file = substr($0, 7); next }
+                        /^\+[[:space:]]*(--.*)?$/ { next }
+                        /^\+pragma Ada_2022;/ { next }
+                        /^\+/ { lines[file]++ }
+                        END { for (file in lines) print file, lines[file] }' |
+                   sort)
           fi
           jobs=$(echo "$list" | awk 'NF == 2 && $2 > 0 {
                    if ($2 > 300) {

@@ -1,6 +1,6 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 package body AMV.Kernels.Code_Reader.QR_Code with SPARK_Mode is
-
    use type RS.Element;
 
    subtype Module_Number is Natural range 0 .. Max_Side - 1;

@@ -404,17 +404,17 @@ def validate_sources(type_text: str, spec_text: str, kernel_text: str,
         reject_operator_overloads(tokens, label)
         reject_shadowed_standard_conversions(tokens, label)
     validity_pragma = ("pragma", "validity_checks", "(", '"F"', ")", ";")
-    for tokens, label in ((types, "types"), (spec, "spec"), (kernel, "kernel"),
-                          (base, "base kernels")):
+    # The language mode that the compiler checks give every unit (-gnat2022).
+    language_pragma = ("pragma", "ada_2022", ";")
+    for tokens, label in ((types, "types"), (spec, "spec"), (kernel, "kernel")):
         validate_pragma_set(tokens, label, (validity_pragma,))
     validate_pragma_set(images, "images", (
         validity_pragma,
+        language_pragma,
         ("pragma", "assertion_level", "(", "tested", ")", ";"),
         ("pragma", "unevaluated_use_of_old", "(", "allow", ")", ";"),
     ))
-    validate_pragma_set(base, "base kernels", (
-        ("pragma", "validity_checks", "(", '"F"', ")", ";"),
-    ))
+    validate_pragma_set(base, "base kernels", (validity_pragma, language_pragma))
     validate_enum(types, "camera_state", CAMERA_STATE)
     validate_enum(types, "native_result", NATIVE_RESULT)
     validate_enum(types, "frame_status", FRAME_STATUS)

@@ -1,8 +1,8 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 with Interfaces;
 
 package body AMV.Kernels.Code_Reader.Reed_Solomon with SPARK_Mode is
-
    use type Interfaces.Unsigned_16;
 
    subtype Degree is Natural range 0 .. 255;

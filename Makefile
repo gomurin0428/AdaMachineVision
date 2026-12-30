@@ -218,8 +218,14 @@ pictures: run-examples run-real-image-examples
 
 # Everything with warnings as errors, plus the check that the Ada API stays
 # a thin layer over the SPARK kernels. Run before every pull request.
+#
+# The second build of the library is Ada 2012, GNAT's default and so the
+# language of most callers' projects: the compiler reads the library's
+# specs, and the bodies it inlines, in the caller's language, so a unit
+# that uses Ada 2022 has to say so itself (pragma Ada_2022).
 check: shell-check rerun-archives
 	$(GPRBUILD) -p -P amv.gpr -cargs:Ada -gnatwe
+	$(GPRBUILD) -p -P amv.gpr --subdirs=ada2012 -cargs:Ada -gnatwe -gnat2012
 	$(GPRBUILD) -p -P amv_tests.gpr -cargs:Ada -gnatwe
 	$(GPRBUILD) -p -P amv_tests_library.gpr -cargs:Ada -gnatwe
 	$(GPRBUILD) -p -P amv_c_tests.gpr -cargs:Ada -gnatwe -cargs:C -Werror

@@ -23,6 +23,8 @@
 --  The settings are those of the real-image tests (tests/real_images),
 --  which chose them on other images than the ones they are judged on.
 
+pragma Ada_2022;
+
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Numerics.Generic_Elementary_Functions;

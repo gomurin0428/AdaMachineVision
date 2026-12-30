@@ -1,6 +1,6 @@
 pragma SPARK_Mode (Off);
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with Ada.Directories;
 with Ada.Exceptions;
 with Ada.IO_Exceptions;

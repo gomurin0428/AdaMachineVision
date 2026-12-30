@@ -119,7 +119,7 @@
 --  allocation helpers, which turn a failed allocation into Out_Of_Memory.
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with AMV.Kernels.Images;
 with AMV.Kernels.Shapes;
 with AMV.Kernels.Transforms;

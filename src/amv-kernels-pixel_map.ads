@@ -17,7 +17,7 @@
 --  allocation decides, is the only one left open).
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with AMV.Kernels.Images;
 with AMV.Kernels.Regions;
 with AMV.Spec.Pixel_Map;

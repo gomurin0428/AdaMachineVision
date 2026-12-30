@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with Ada.Unchecked_Deallocation;
 
 package body AMV.Kernels.IP_One_Image.Median with SPARK_Mode is

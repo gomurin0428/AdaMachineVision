@@ -15,6 +15,8 @@
 --  drawn size within a tolerance of 0.1 pixel; the exit status is a
 --  failure when a part is not found or a measure is out of tolerance.
 
+pragma Ada_2022;
+
 with Ada.Command_Line;
 with Ada.Numerics;
 with Ada.Text_IO;
