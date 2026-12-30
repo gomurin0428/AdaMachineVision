@@ -116,7 +116,7 @@ tasks.register<Exec>("jpackage") {
     commandLine(
         jpackage, "--type", type,
         "--name", "AMV Flow Editor",
-        "--app-version", "0.2.1",
+        "--app-version", "0.2.2",
         "--input", packageInput.get().asFile.path,
         "--app-content", licencesDir.get().asFile.path,
         "--main-jar", "amv-flow-editor.jar",

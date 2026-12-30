@@ -9,8 +9,30 @@ section 9.1.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-30
+
+The first release submitted to Alire's community index, as the crate
+`amv`. What the library computes and the C ABI (version 3) are as in
+0.2.1.
+
+### Added
+
+* `alire.toml` has the library's web page, and its description names the
+  Code Reader, what the crate builds and the two licences. The READMEs
+  have a section on Alire.
+* CI builds the crate as its users do, in a new Alire project, on Linux,
+  Windows and macOS (Arm and Intel), and runs the tests on macOS.
+
 ### Fixed
 
+* A project in Ada 2012, GNAT's default and so the language of a new
+  Alire project, can use the library. The compiler reads the specs of a
+  library, and the bodies it inlines, in the language of the caller's
+  project. Many of AMV's use Ada 2022 without saying so, and such a
+  project stopped with errors such as "illegal character" unless it was
+  built with `-gnat2022`. Every unit that uses Ada 2022 now has
+  `pragma Ada_2022`. `make check` also builds the library as Ada 2012,
+  and the examples use GNAT's default.
 * `make` no longer stops with "must be recompiled" when a program that
   uses one of the library projects (AMV, the GigE Vision adapter, AMV
   Flow), such as an example, `capture_one_image` or `test_flow`, is bound
@@ -433,6 +455,7 @@ Barcodes (ID) and OCR are not part of this release.
 * Example programs (`examples/`) in Ada and C, run and checked by
   `make run-examples`.
 
-[Unreleased]: https://github.com/gomurin0428/AdaMachineVision/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/gomurin0428/AdaMachineVision/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/gomurin0428/AdaMachineVision/releases/tag/v0.2.2
 [0.2.1]: https://github.com/gomurin0428/AdaMachineVision/releases/tag/v0.2.1
 [0.2.0]: https://github.com/gomurin0428/AdaMachineVision/releases/tag/v0.2.0
