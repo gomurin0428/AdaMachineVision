@@ -103,8 +103,9 @@ jobs:
   # the defaults of Alire and GNAT, withs the crate and runs an example. The
   # validation profile has warnings as errors and checks assertions, so it
   # also reads the library's contracts without contracts.adc. These are the
-  # only jobs on macOS, where the newest GNAT of Alire's index can be another
-  # one than on Linux and Windows: the tests run there too.
+  # only jobs on Linux for Arm and on macOS, where the newest GNAT of Alire's
+  # index can be another one than on Linux and Windows: the tests run there
+  # too.
   alire:
     name: Alire crate (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -112,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022, macos-15, macos-15-intel]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-15, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
 
@@ -135,8 +136,32 @@ jobs:
           ./bin/quick_look | tee quick_look.txt
           grep -q "is at 1\.283012701892[0-9]*E+01, 1\.222243186433[0-9]*E+01 " quick_look.txt
 
-      - name: make test (macOS)
-        if: runner.os == 'macOS'
+      # The example reads only some of the library's specs. A public unit that
+      # needs what only amv.gpr sets (the language, the levels of
+      # contracts.adc) and does not say so itself stops here. Each has a
+      # program of its own: in a program with them all, one unit's pragma can
+      # stand in for another's. gprbuild leaves out, without a message, a file
+      # that it takes for no source, so the last lines look for the results.
+      - name: Compile a program with each public unit there
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/quick_look"
+          for spec in "$GITHUB_WORKSPACE"/src/*.ads; do
+            grep -q '^private package' "$spec" && continue
+            unit=$(basename "$spec" .ads)
+            name=with_${unit//-/_}
+            printf '%s\n' 'pragma Warnings (Off, "*referenced*");' 'pragma Style_Checks (Off);' \
+              "with ${unit//-/.};" "procedure $name is begin null; end $name;" > "src/$name.adb"
+          done
+          alr -n exec -- gprbuild -p -c -u -j0 -P quick_look.gpr
+          for program in src/with_*.adb; do
+            test -f "obj/validation/$(basename "$program" .adb).ali"
+          done
+          echo "$(ls src/with_*.adb | wc -l) units"
+
+      - name: make test (macOS, Arm)
+        if: runner.os == 'macOS' || runner.arch == 'ARM64'
         run: alr -n exec -- make test GPRBUILD="gprbuild -j0"
 
   aravis-loopback:

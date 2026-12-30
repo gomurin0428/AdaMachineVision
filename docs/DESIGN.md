@@ -172,14 +172,15 @@ packages; their entry points form the C API (section 9).
   runtime (`Ada.*`, `Interfaces`, `System.Atomic_Operations`) only. The
   library itself is written in Ada; C appears only in the C API header
   (`include/amv.h`), the C tests (`tests/c/`) and C examples.
-* A unit that uses Ada 2022 says so itself, with `pragma Ada_2022;` after
-  its other leading pragmas. GNAT reads the spec of a withed unit, and a
-  body that it inlines, in the language of the caller's project, Ada 2012
-  by default, whatever `amv.gpr` says. So `make check` also builds the
-  library as Ada 2012, and the examples have GNAT's default. In a kernel
-  that is proved already, the pragma takes the place of a blank line: a
-  check whose line moves is not found in the proof cache
-  (`docs/PROOF.md`).
+* A unit that uses Ada 2022 says so itself, with `pragma Ada_2022;` among
+  its leading pragmas. GNAT reads the spec of a withed unit, and a body
+  that it inlines, in the language of the caller's project, Ada 2012 by
+  default, whatever `amv.gpr` says. So `make check` also builds the
+  library as Ada 2012, the examples have GNAT's default, and the CI jobs
+  "Alire crate" compile a program with each public unit as a caller
+  does, also without `contracts.adc`. In a kernel that is proved already,
+  the pragma takes the place of a blank line: a check whose line moves is
+  not found in the proof cache (`docs/PROOF.md`).
 * Large pixel data lives on the heap (images, `Real_Image`, masks). Never
   declare a whole-image array as a local object on the primary stack.
 * No memory leaks. In the Ada API every heap object is owned by a
