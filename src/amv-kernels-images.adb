@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with Ada.Unchecked_Conversion;
 with Ada.Unchecked_Deallocation;
 

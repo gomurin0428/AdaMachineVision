@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with AMV.Kernels.Numerics;
 
 package body AMV.Kernels.Shape_Match.Overlaps with SPARK_Mode is

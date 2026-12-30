@@ -172,6 +172,15 @@ packages; their entry points form the C API (section 9).
   runtime (`Ada.*`, `Interfaces`, `System.Atomic_Operations`) only. The
   library itself is written in Ada; C appears only in the C API header
   (`include/amv.h`), the C tests (`tests/c/`) and C examples.
+* A unit that uses Ada 2022 says so itself, with `pragma Ada_2022;` among
+  its leading pragmas. GNAT reads the spec of a withed unit, and a body
+  that it inlines, in the language of the caller's project, Ada 2012 by
+  default, whatever `amv.gpr` says. So `make check` also builds the
+  library as Ada 2012, the examples have GNAT's default, and the CI jobs
+  "Alire crate" compile a program with each public unit as a caller
+  does, also without `contracts.adc`. In a kernel that is proved already,
+  the pragma takes the place of a blank line: a check whose line moves is
+  not found in the proof cache (`docs/PROOF.md`).
 * Large pixel data lives on the heap (images, `Real_Image`, masks). Never
   declare a whole-image array as a local object on the primary stack.
 * No memory leaks. In the Ada API every heap object is owned by a
@@ -451,3 +460,17 @@ A line that legitimately needs one carries a comment `--  SHELL: reason`.
 unit in its `Prove` package) and fails on any unproved check or warning.
 Proof status, trusted parts and known limits are listed in
 `docs/PROOF.md`; update it with every kernel.
+
+## 10. Releases
+
+* The version stands in `alire.toml`, `src/amv.ads`, both READMEs,
+  `CHANGELOG.md` and the editor's `build.gradle.kts`.
+* A release is the tag `v<version>` on main and a GitHub release with the
+  changes that `CHANGELOG.md` lists.
+* Each release goes to Alire's community index
+  (https://github.com/alire-project/alire-index) as a pull request that
+  adds `index/am/amv/amv-<version>.toml`: the release's `alire.toml` and
+  an `[origin]` section with the repository's URL and the commit of the
+  tag. A release in the index is not changed afterwards, so the CI jobs
+  "Alire crate", which build the crate as its users do, pass before the
+  tag is made.

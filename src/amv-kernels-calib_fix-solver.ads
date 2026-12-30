@@ -15,7 +15,7 @@
 --  the callers' entries stay below 2**92, far from Entry_Limit.
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 private package AMV.Kernels.Calib_Fix.Solver
   with SPARK_Mode, Preelaborate
 is

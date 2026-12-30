@@ -171,7 +171,7 @@
 --  Everything else is proved.
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with Interfaces;
 
 with AMV.Kernels.Images;

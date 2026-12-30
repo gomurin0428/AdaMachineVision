@@ -5,7 +5,7 @@
 --  Col) whose values carry their bound in their subtype. Internal.
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with AMV.Kernels.IP_One_Image.Common;
 
 private package AMV.Kernels.IP_One_Image.Convolution

@@ -27,9 +27,9 @@ pragma Validity_Checks ("F");
 --  or an infinity reaches the range checks of an entry point (and becomes
 --  Bad_Parameter) instead of raising Constraint_Error at the call.
 
---  Contracts other than preconditions are proved by gnatprove rather than
---  executed, even in the test build (-gnata). Preconditions of internal
---  subprograms stay checked as a cheap second line of defence.
+pragma Ada_2022;
+--  In every unit that uses Ada 2022: GNAT reads the spec of a unit in the
+--  language mode of the program that withs it, which is Ada 2012 by default.
 
 package AMV.Kernels with SPARK_Mode, Pure is
 

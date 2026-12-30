@@ -40,7 +40,7 @@
 --  into Out_Of_Memory. Everything else is proved.
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with Ada.Numerics;
 with Interfaces;
 

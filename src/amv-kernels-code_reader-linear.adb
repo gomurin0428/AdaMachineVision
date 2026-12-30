@@ -1,6 +1,6 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 package body AMV.Kernels.Code_Reader.Linear with SPARK_Mode is
-
    subtype Digit is Natural range 0 .. 9;
    type Digit_Array is array (Positive range <>) of Digit;
    subtype Twelve_Digits is Digit_Array (1 .. 12);

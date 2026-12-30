@@ -41,7 +41,7 @@
 --  AMV.Kernels.Transforms (every entry within 1.0E150).
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with AMV.Kernels.Transforms;
 
 package AMV.Kernels.Coordinate_Spaces with SPARK_Mode, Pure is

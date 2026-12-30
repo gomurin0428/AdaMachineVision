@@ -53,7 +53,7 @@ the licence of each picture.
 
 ## Status
 
-Version 0.2.1 (C ABI version 3). `CHANGELOG.md` lists what each release
+Version 0.2.2 (C ABI version 3). `CHANGELOG.md` lists what each release
 contains and every change since.
 
 * **Core:** transforms, coordinate space trees, 8/16-bit grey and planar
@@ -127,6 +127,20 @@ It prints ` 1.28301270189222E+01 1.22224318643355E+01`: the centre of
 pixel (10, 20) is at about (12.83, 12.22) in fixture coordinates. The full
 program is `examples/quick_look.adb`. From C, the same transforms
 are available as `ks_transform_2d_linear_*` functions (`include/amv.h`).
+
+## Alire
+
+The library is the Alire crate `amv` ([`alire.toml`](alire.toml)). Once it
+is in Alire's community index, add it to a project with:
+
+```
+alr with amv
+```
+
+The project needs no language switch: Ada 2012, GNAT's default, will do.
+The crate builds the library only (`amv.gpr`); the examples, the camera
+adapter and AMV Flow are built from this repository. The licence is the
+same: commercial use needs a commercial licence ([License](#license)).
 
 ## Building
 

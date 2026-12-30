@@ -1,10 +1,10 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 with AMV.Kernels.Numerics;
 
 package body AMV.Kernels.Code_Reader.Data_Matrix.Finder
   with SPARK_Mode
 is
-
    package N renames AMV.Kernels.Numerics;
 
    use type DA.Mark;

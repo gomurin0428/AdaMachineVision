@@ -14,7 +14,7 @@
 --  rows 0 .. J - 1 and columns 0 .. I - 1 (and the same for the squares).
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 private package AMV.Kernels.NCC_Search.Levels
   with SPARK_Mode, Preelaborate
 is

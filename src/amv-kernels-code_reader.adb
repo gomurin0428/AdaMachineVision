@@ -1,4 +1,5 @@
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Unchecked_Deallocation;
 with AMV.Kernels.Code_Reader.Dark_Areas;
@@ -15,7 +16,6 @@ with AMV.Kernels.Image_Sampling;
 with AMV.Kernels.Numerics;
 
 package body AMV.Kernels.Code_Reader with SPARK_Mode is
-
    package DA renames AMV.Kernels.Code_Reader.Dark_Areas;
    package DM renames AMV.Kernels.Code_Reader.Data_Matrix;
    package EF renames Ada.Numerics.Long_Elementary_Functions;

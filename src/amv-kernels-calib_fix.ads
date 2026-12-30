@@ -284,7 +284,7 @@
 --  into Out_Of_Memory.
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with Ada.Numerics;
 with Ada.Numerics.Long_Elementary_Functions;
 

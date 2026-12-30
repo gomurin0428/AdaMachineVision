@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with AMV.Kernels.Numerics;
 
 package body AMV.Kernels.NCC_Search.Search with SPARK_Mode is

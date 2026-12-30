@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 with Ada.Unchecked_Deallocation;
 
 with AMV.Kernels.Calib_Fix.Checkerboard;

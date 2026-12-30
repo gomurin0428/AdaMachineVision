@@ -262,12 +262,12 @@
 --  Storage_Error into null.
 
 pragma Validity_Checks ("F");
+pragma Ada_2022;
 with AMV.Kernels.Images;
 with AMV.Kernels.Regions;
 with AMV.Kernels.Transforms;
 
 package AMV.Kernels.Code_Reader with SPARK_Mode, Preelaborate is
-
    package KI renames AMV.Kernels.Images;
    package KR renames AMV.Kernels.Regions;
    package KT renames AMV.Kernels.Transforms;

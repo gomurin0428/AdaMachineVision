@@ -1,5 +1,5 @@
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 package body AMV.Kernels.Filter_Inputs with SPARK_Mode is
 
    procedure Check_Image

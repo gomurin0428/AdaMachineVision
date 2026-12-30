@@ -45,7 +45,7 @@
 --  tree reads as "@".
 
 pragma Validity_Checks ("F");
-
+pragma Ada_2022;
 pragma Assertion_Level (Tested);
 --  The level of the part of a postcondition that the tests check where
 --  the rest, at the level Static, is proved only (contracts.adc,
